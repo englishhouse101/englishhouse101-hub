@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English House 101 Hub — by Ahmad Dahlan (Alan)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth custom scrollbars for the sidebar */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Sidebar slide transition */
+    #sidebar {
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Desktop collapsed state */
+    @media (min-width: 1024px) {
+      #sidebar.sidebar-closed {
+        margin-left: -18rem; /* -w-72 */
+      }
+    }
+
+    /* Mobile closed state */
+    @media (max-width: 1023px) {
+      #sidebar.sidebar-closed {
+        transform: translateX(-100%);
+      }
+    }
+
+    /* Loading spinner animation */
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+  <script>
+    // Apply saved theme immediately before first paint to prevent flash
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('eh101_hub_theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans h-screen w-screen overflow-hidden flex flex-col select-none transition-colors duration-200">
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="h-14 shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-3 sm:px-4 z-30 shadow-sm transition-colors">
+    <!-- Left: Hamburger Menu + Brand -->
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <button
+        id="menuToggleBtn"
+        type="button"
+        aria-label="Toggle Menu"
+        title="Toggle Menu (Ctrl+B / Cmd+B)"
+        class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-800 active:scale-95 transition focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+      >
+        <!-- Hamburger Icon -->
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <!-- Brand Title (click returns to Welcome Home screen) -->
+      <button
+        id="homeBtn"
+        type="button"
+        class="flex items-center gap-2.5 text-left group focus:outline-none min-w-0"
+        title="Back to Home Screen"
+      >
+        <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition shrink-0">
+          <!-- House / Book Emblem -->
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
+        </div>
+        <div class="leading-tight min-w-0 hidden sm:block">
+          <div class="text-sm font-bold text-slate-900 dark:text-white tracking-tight truncate">English House 101</div>
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">by Ahmad Dahlan (Alan)</div>
+        </div>
+      </button>
+
+      <!-- Active Link Divider & Badge -->
+      <div id="activeInfoContainer" class="hidden items-center gap-2 pl-2 sm:pl-3 ml-1 border-l border-slate-200 dark:border-slate-700 min-w-0">
+        <span
+          id="activeCategoryBadge"
+          class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0"
+        ></span>
+        <span
+          id="activeLinkTitle"
+          class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 truncate max-w-[120px] sm:max-w-xs md:max-w-md"
+        ></span>
+      </div>
+    </div>
+
+    <!-- Right: Viewer Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Light / Dark Theme Toggle -->
+      <button
+        id="themeToggleBtn"
+        type="button"
+        title="Toggle Light / Dark theme"
+        aria-label="Toggle Light or Dark theme"
+        class="p-2 rounded-xl text-slate-600 dark:text-amber-400 hover:text-slate-900 dark:hover:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition"
+      >
+        <!-- Sun Icon (shown in dark mode) -->
+        <svg id="iconSun" class="hidden dark:block w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <!-- Moon Icon (shown in light mode) -->
+        <svg id="iconMoon" class="block dark:hidden w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+
+      <!-- Reload Button -->
+      <button
+        id="refreshBtn"
+        type="button"
+        title="Reload current page"
+        disabled
+        class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition"
+      >
+        <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+
+      <!-- Open in New Tab -->
+      <a
+        id="openExternalBtn"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Open in New Tab (great for Zoom tab sharing)"
+        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-brand-300 dark:hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-brand-50 dark:hover:bg-slate-700 transition opacity-40 pointer-events-none"
+      >
+        <span class="hidden md:inline">Open in New Tab</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- ==================== WORKSPACE BODY ==================== -->
+  <div class="relative flex flex-1 min-h-0 overflow-hidden">
+
+    <!-- Mobile Backdrop Overlay -->
+    <div
+      id="sidebarBackdrop"
+      class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-20 hidden lg:hidden transition-opacity"
+    ></div>
+
+    <!-- ==================== LEFT SIDEBAR (SANDWICH MENU) ==================== -->
+    <aside
+      id="sidebar"
+      class="fixed lg:static inset-y-0 left-0 top-14 lg:top-0 w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col z-20 shadow-xl lg:shadow-none transition-colors"
+    >
+      <!-- Search Filter -->
+      <div class="p-3 border-b border-slate-100 dark:border-slate-800 space-y-2">
+        <div class="relative">
+          <svg
+            class="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search links or categories..."
+            class="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition placeholder:text-slate-400 dark:placeholder:text-slate-500"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Categorized Links List -->
+      <nav id="sidebarNav" class="flex-1 overflow-y-auto custom-scrollbar p-2.5 space-y-2 select-none">
+        <!-- Populated dynamically by JS -->
+      </nav>
+
+      <!-- Sidebar Footer: Add Link, Add Category, Export/Import -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 space-y-2">
+        <div class="flex items-center gap-1.5">
+          <button
+            id="openAddModalBtn"
+            type="button"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Link
+          </button>
+          <button
+            id="openAddCategoryBtn"
+            type="button"
+            title="Create a new category (e.g., Schedule, Note)"
+            class="inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-300 dark:hover:border-brand-500 text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 active:scale-[0.98] text-xs font-semibold shadow-sm transition shrink-0"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Category
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-1.5 pt-0.5">
+          <button
+            id="exportBtn"
+            type="button"
+            title="Export all links & categories to JSON backup"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Export JSON
+          </button>
+
+          <button
+            id="importBtn"
+            type="button"
+            title="Import links & categories from JSON backup"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12" />
+            </svg>
+            Import JSON
+          </button>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN VIEWER AREA ==================== -->
+    <main class="relative flex-1 min-w-0 min-h-0 bg-slate-100 dark:bg-slate-950 overflow-hidden transition-colors">
+
+      <!-- Welcome Start Screen (shown when no link is active) -->
+      <div id="welcomeScreen" class="absolute inset-0 overflow-y-auto bg-gradient-to-br from-slate-50 via-white to-brand-50/40 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-6 sm:p-10 flex items-center justify-center">
+        <div class="max-w-3xl w-full space-y-8">
+          <div class="text-center space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-brand-500/30 text-brand-700 dark:text-brand-300 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+              English House 101 Studio Portal
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Welcome to Your Teaching Hub
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto leading-relaxed">
+              Open your GitHub Pages lessons, speaking studios, games, and custom sections right inside this workspace. Pick a category below or toggle the <span class="font-semibold text-slate-800 dark:text-slate-200">☰ menu</span> on the left.
+            </p>
+          </div>
+
+          <!-- Dynamic Category Quick-Access Cards -->
+          <div id="welcomeCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div
+        id="loadingOverlay"
+        class="hidden absolute inset-0 bg-white/85 dark:bg-slate-950/85 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center gap-3"
+      >
+        <div class="w-9 h-9 rounded-full border-4 border-brand-200 dark:border-slate-700 border-t-brand-600 spinner"></div>
+        <p id="loadingText" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Loading app...</p>
+      </div>
+
+      <!-- Embedded Browser Iframe -->
+      <iframe
+        id="appViewer"
+        title="English House 101 Embedded Viewer"
+        class="hidden w-full h-full border-0 bg-white"
+        allow="microphone; camera; autoplay; clipboard-read; clipboard-write; fullscreen"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"
+      ></iframe>
+    </main>
+  </div>
+
+  <!-- ==================== ADD / EDIT LINK MODAL ==================== -->
+  <div
+    id="linkModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+  >
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900 dark:text-white">Add New Link</h3>
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="linkForm" class="p-5 space-y-4">
+        <input id="editLinkId" type="hidden" />
+
+        <div>
+          <label for="inputTitle" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Title</label>
+          <input
+            id="inputTitle"
+            type="text"
+            required
+            placeholder="e.g., Future Plan Lesson"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
+          />
+        </div>
+
+        <div>
+          <label for="inputUrl" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">URL</label>
+          <input
+            id="inputUrl"
+            type="text"
+            required
+            placeholder="username.github.io/my-lesson/"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
+          />
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">We'll automatically add <code class="font-mono">https://</code> if omitted.</p>
+        </div>
+
+        <div>
+          <label for="inputCategory" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Category</label>
+          <select
+            id="inputCategory"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
+          >
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Inline New Category input (shown when "+ Create new category..." is selected) -->
+        <div id="inlineNewCategoryGroup" class="hidden">
+          <label for="inputInlineCategory" class="block text-xs font-semibold text-brand-700 dark:text-brand-400 mb-1.5">New Category Name</label>
+          <input
+            id="inputInlineCategory"
+            type="text"
+            placeholder="e.g., Schedule or Note"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-brand-300 dark:border-brand-500/50 bg-brand-50/50 dark:bg-slate-800 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            id="cancelModalBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition active:scale-[0.98]"
+          >
+            Save Link
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / RENAME CATEGORY MODAL ==================== -->
+  <div
+    id="categoryModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+  >
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="categoryModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Add Category</h3>
+        <button
+          id="closeCategoryModalBtn"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="categoryForm" class="p-5 space-y-4">
+        <input id="editCategoryOldName" type="hidden" />
+        <div>
+          <label for="inputCategoryName" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Category Name</label>
+          <input
+            id="inputCategoryName"
+            type="text"
+            required
+            maxlength="32"
+            placeholder="e.g., Schedule, Note, Homework"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            id="cancelCategoryModalBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition active:scale-[0.98]"
+          >
+            Save Category
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE CONFIRM MODAL ==================== -->
+  <div
+    id="deleteModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+  >
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="deleteModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Delete this item?</h3>
+        <p id="deleteModalDesc" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button
+          id="cancelDeleteBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        >
+          Cancel
+        </button>
+        <button
+          id="confirmDeleteBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition active:scale-[0.98]"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div
+    id="toast"
+    class="fixed bottom-4 right-4 z-[60] pointer-events-none opacity-0 translate-y-2 transition-all duration-200"
+  >
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg flex items-center gap-2">
+      <span id="toastMessage">Saved!</span>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      const LINKS_STORAGE_KEY = 'eh101_hub_links_v1';
+      const CATS_STORAGE_KEY = 'eh101_hub_categories_v1';
+      const THEME_STORAGE_KEY = 'eh101_hub_theme';
+      const CREATE_NEW_CAT_VALUE = '__create_new__';
+
+      const DEFAULT_CATEGORIES = ['Lessons', 'Speaking', 'Games'];
+
+      const DEFAULT_LINKS = [
+        { id: 'ex-1', title: 'Future Plan (Example)', url: 'https://example.com', category: 'Lessons' },
+        { id: 'ex-2', title: 'My Dream College (Example)', url: 'https://example.com', category: 'Lessons' },
+        { id: 'ex-3', title: 'Dual-Tab Speaking Studio (Example)', url: 'https://example.com', category: 'Speaking' },
+        { id: 'ex-4', title: 'IELTS Speaking Part 2 (Example)', url: 'https://example.com', category: 'Speaking' },
+        { id: 'ex-5', title: 'Multiplayer Hangman (Example)', url: 'https://example.com', category: 'Games' },
+      ];
+
+      // Visual palette cycling for custom categories
+      const BUILTIN_STYLES = {
+        Lessons: {
+          color: 'text-blue-600 dark:text-blue-400',
+          bg: 'bg-blue-50 dark:bg-blue-500/15',
+          badgeClass: 'bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30',
+          desc: 'Worksheets, reading, grammar & interactive modules.',
+          icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>`,
+        },
+        Speaking: {
+          color: 'text-brand-600 dark:text-brand-400',
+          bg: 'bg-brand-50 dark:bg-brand-500/15',
+          badgeClass: 'bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 border-brand-200 dark:border-brand-500/30',
+          desc: 'IELTS practice, studios & audio-enabled prompts.',
+          icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>`,
+        },
+        Games: {
+          color: 'text-emerald-600 dark:text-emerald-400',
+          bg: 'bg-emerald-50 dark:bg-emerald-500/15',
+          badgeClass: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30',
+          desc: 'Warm-ups, word games & live class challenges.',
+          icon: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+        },
+      };
+
+      const CUSTOM_PALETTE = [
+        {
+          color: 'text-violet-600 dark:text-violet-400',
+          bg: 'bg-violet-50 dark:bg-violet-500/15',
+          badgeClass: 'bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-500/30',
+        },
+        {
+          color: 'text-amber-600 dark:text-amber-400',
+          bg: 'bg-amber-50 dark:bg-amber-500/15',
+          badgeClass: 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30',
+        },
+        {
+          color: 'text-cyan-600 dark:text-cyan-400',
+          bg: 'bg-cyan-50 dark:bg-cyan-500/15',
+          badgeClass: 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30',
+        },
+        {
+          color: 'text-rose-600 dark:text-rose-400',
+          bg: 'bg-rose-50 dark:bg-rose-500/15',
+          badgeClass: 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30',
+        },
+      ];
+
+      function getCategoryMeta(name, index = 0) {
+        if (BUILTIN_STYLES[name]) return BUILTIN_STYLES[name];
+        const lower = name.toLowerCase();
+        const palette = CUSTOM_PALETTE[Math.abs(index) % CUSTOM_PALETTE.length];
+        let icon = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>`;
+        if (lower.includes('schedule') || lower.includes('calendar') || lower.includes('class')) {
+          icon = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`;
+        } else if (lower.includes('note') || lower.includes('doc')) {
+          icon = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>`;
+        }
+        return {
+          ...palette,
+          desc: 'Custom category links & resources.',
+          icon,
+        };
+      }
+
+      // App State
+      let categories = loadCategories();
+      let links = loadLinks();
+      let activeLinkId = null;
+      let pendingDelete = null; // { type: 'link' | 'category', id/name }
+      let collapsedCategories = {};
+      let toastTimer = null;
+
+      // DOM Elements
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+      const menuToggleBtn = document.getElementById('menuToggleBtn');
+      const homeBtn = document.getElementById('homeBtn');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const sidebarNav = document.getElementById('sidebarNav');
+      const welcomeScreen = document.getElementById('welcomeScreen');
+      const welcomeCardsGrid = document.getElementById('welcomeCardsGrid');
+      const appViewer = document.getElementById('appViewer');
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const loadingText = document.getElementById('loadingText');
+      const activeInfoContainer = document.getElementById('activeInfoContainer');
+      const activeCategoryBadge = document.getElementById('activeCategoryBadge');
+      const activeLinkTitle = document.getElementById('activeLinkTitle');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const openExternalBtn = document.getElementById('openExternalBtn');
+
+      // Link Modal
+      const linkModal = document.getElementById('linkModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const linkForm = document.getElementById('linkForm');
+      const editLinkId = document.getElementById('editLinkId');
+      const inputTitle = document.getElementById('inputTitle');
+      const inputUrl = document.getElementById('inputUrl');
+      const inputCategory = document.getElementById('inputCategory');
+      const inlineNewCategoryGroup = document.getElementById('inlineNewCategoryGroup');
+      const inputInlineCategory = document.getElementById('inputInlineCategory');
+      const openAddModalBtn = document.getElementById('openAddModalBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const cancelModalBtn = document.getElementById('cancelModalBtn');
+
+      // Category Modal
+      const categoryModal = document.getElementById('categoryModal');
+      const categoryModalTitle = document.getElementById('categoryModalTitle');
+      const categoryForm = document.getElementById('categoryForm');
+      const editCategoryOldName = document.getElementById('editCategoryOldName');
+      const inputCategoryName = document.getElementById('inputCategoryName');
+      const openAddCategoryBtn = document.getElementById('openAddCategoryBtn');
+      const closeCategoryModalBtn = document.getElementById('closeCategoryModalBtn');
+      const cancelCategoryModalBtn = document.getElementById('cancelCategoryModalBtn');
+
+      // Delete Modal
+      const deleteModal = document.getElementById('deleteModal');
+      const deleteModalTitle = document.getElementById('deleteModalTitle');
+      const deleteModalDesc = document.getElementById('deleteModalDesc');
+      const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+      const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+      // Export / Import
+      const exportBtn = document.getElementById('exportBtn');
+      const importBtn = document.getElementById('importBtn');
+      const importFileInput = document.getElementById('importFileInput');
+
+      // Toast
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+
+      // ---- Storage Helpers ----
+      function loadCategories() {
+        try {
+          const raw = localStorage.getItem(CATS_STORAGE_KEY);
+          if (!raw) {
+            localStorage.setItem(CATS_STORAGE_KEY, JSON.stringify(DEFAULT_CATEGORIES));
+            return [...DEFAULT_CATEGORIES];
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_CATEGORIES];
+        } catch (err) {
+          return [...DEFAULT_CATEGORIES];
+        }
+      }
+
+      function saveCategories() {
+        localStorage.setItem(CATS_STORAGE_KEY, JSON.stringify(categories));
+      }
+
+      function loadLinks() {
+        try {
+          const raw = localStorage.getItem(LINKS_STORAGE_KEY);
+          if (!raw) {
+            localStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(DEFAULT_LINKS));
+            return [...DEFAULT_LINKS];
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            // Ensure any category present on loaded links exists in categories list
+            parsed.forEach((l) => {
+              if (l.category && !categories.includes(l.category)) {
+                categories.push(l.category);
+              }
+            });
+            saveCategories();
+            return parsed;
+          }
+          return [...DEFAULT_LINKS];
+        } catch (err) {
+          return [...DEFAULT_LINKS];
+        }
+      }
+
+      function saveLinks() {
+        localStorage.setItem(LINKS_STORAGE_KEY, JSON.stringify(links));
+      }
+
+      function normalizeUrl(rawUrl) {
+        const trimmed = rawUrl.trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return 'https://' + trimmed;
+      }
+
+      function generateId() {
+        return 'lnk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = String(str);
+        return div.innerHTML;
+      }
+
+      function isMobile() {
+        return window.innerWidth < 1024;
+      }
+
+      function openSidebar() {
+        sidebar.classList.remove('sidebar-closed');
+        if (isMobile()) sidebarBackdrop.classList.remove('hidden');
+      }
+
+      function closeSidebar() {
+        sidebar.classList.add('sidebar-closed');
+        sidebarBackdrop.classList.add('hidden');
+      }
+
+      function toggleSidebar() {
+        if (sidebar.classList.contains('sidebar-closed')) openSidebar();
+        else closeSidebar();
+      }
+
+      if (isMobile()) closeSidebar();
+
+      // ---- Theme Toggle ----
+      themeToggleBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        showToast(isDark ? 'Dark mode enabled' : 'Light mode enabled');
+      });
+
+      // ---- Rendering ----
+      function renderCategorySelect(selectedValue) {
+        let optionsHtml = categories
+          .map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
+          .join('');
+        optionsHtml += `<option value="${CREATE_NEW_CAT_VALUE}">+ Create new category...</option>`;
+        inputCategory.innerHTML = optionsHtml;
+        if (selectedValue && categories.includes(selectedValue)) {
+          inputCategory.value = selectedValue;
+        } else if (categories.length > 0) {
+          inputCategory.value = categories[0];
+        }
+        inlineNewCategoryGroup.classList.add('hidden');
+        inputInlineCategory.value = '';
+        inputInlineCategory.required = false;
+      }
+
+      function renderWelcomeCards() {
+        let cardsHtml = '';
+        categories.forEach((cat, idx) => {
+          const meta = getCategoryMeta(cat, idx);
+          const count = links.filter((l) => l.category === cat).length;
+          cardsHtml += `
+            <button
+              type="button"
+              data-jump-category="${escapeHtml(cat)}"
+              class="group text-left p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-300 dark:hover:border-brand-500/60 hover:shadow-md transition flex flex-col gap-3 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+            >
+              <div class="flex items-center justify-between w-full">
+                <div class="w-10 h-10 rounded-xl ${meta.bg} ${meta.color} flex items-center justify-center group-hover:scale-105 transition">
+                  ${meta.icon}
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${count} ${count === 1 ? 'link' : 'links'}</span>
+              </div>
+              <div>
+                <h2 class="text-base font-bold text-slate-900 dark:text-white truncate">${escapeHtml(cat)}</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(meta.desc)}</p>
+              </div>
+            </button>
+          `;
+        });
+        welcomeCardsGrid.innerHTML = cardsHtml;
+      }
+
+      function renderSidebar() {
+        const query = searchInput.value.trim().toLowerCase();
+        clearSearchBtn.classList.toggle('hidden', !query);
+        renderWelcomeCards();
+
+        let html = '';
+
+        categories.forEach((catName, idx) => {
+          const meta = getCategoryMeta(catName, idx);
+          const catMatchesQuery = query && catName.toLowerCase().includes(query);
+          const items = links.filter(
+            (l) =>
+              l.category === catName &&
+              (!query || catMatchesQuery || l.title.toLowerCase().includes(query) || l.url.toLowerCase().includes(query))
+          );
+
+          if (query && !catMatchesQuery && items.length === 0) return;
+
+          const isCollapsed = !query && !!collapsedCategories[catName];
+
+          html += `
+            <div class="rounded-xl overflow-hidden">
+              <div class="group/cat flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 transition">
+                <button
+                  type="button"
+                  data-toggle-cat="${escapeHtml(catName)}"
+                  class="flex items-center gap-2 min-w-0 flex-1 text-left ${meta.color}"
+                >
+                  ${meta.icon}
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 truncate">${escapeHtml(catName)}</span>
+                  <span class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 ml-0.5">${items.length}</span>
+                </button>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    data-rename-cat="${escapeHtml(catName)}"
+                    title="Rename category"
+                    class="p-1 rounded-lg text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 opacity-100 sm:opacity-0 sm:group-hover/cat:opacity-100 transition"
+                  >
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    data-delete-cat="${escapeHtml(catName)}"
+                    title="Delete category"
+                    class="p-1 rounded-lg text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-white dark:hover:bg-slate-700 opacity-100 sm:opacity-0 sm:group-hover/cat:opacity-100 transition"
+                  >
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    data-toggle-cat="${escapeHtml(catName)}"
+                    aria-label="Collapse or expand category"
+                    class="p-1 text-slate-400"
+                  >
+                    <svg class="w-3.5 h-3.5 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="${isCollapsed ? 'hidden' : 'mt-1 space-y-0.5 pl-1'}">
+          `;
+
+          if (items.length === 0) {
+            html += `<div class="px-3 py-2 text-xs text-slate-400 dark:text-slate-500 italic">No links yet</div>`;
+          } else {
+            items.forEach((item) => {
+              const isActive = item.id === activeLinkId;
+              html += `
+                <div
+                  class="group flex items-center justify-between rounded-xl px-2.5 py-2 cursor-pointer transition ${
+                    isActive
+                      ? 'bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 font-semibold border border-brand-200/80 dark:border-brand-500/30'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
+                  }"
+                  data-open-id="${item.id}"
+                >
+                  <span class="text-xs sm:text-[13px] truncate pr-2 flex-1">${escapeHtml(item.title)}</span>
+                  <div class="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition shrink-0">
+                    <button
+                      type="button"
+                      data-edit-id="${item.id}"
+                      title="Edit link"
+                      class="p-1 rounded-lg text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-white dark:hover:bg-slate-700 transition"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      data-delete-id="${item.id}"
+                      title="Delete link"
+                      class="p-1 rounded-lg text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-white dark:hover:bg-slate-700 transition"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h8" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              `;
+            });
+          }
+
+          html += `</div></div>`;
+        });
+
+        if (!html && query) {
+          html = `<div class="px-3 py-6 text-center text-xs text-slate-400 dark:text-slate-500">No links or categories match "${escapeHtml(query)}".</div>`;
+        }
+
+        sidebarNav.innerHTML = html;
+      }
+
+      // ---- Navigation / Viewer ----
+      function openLink(id) {
+        const item = links.find((l) => l.id === id);
+        if (!item) return;
+
+        activeLinkId = item.id;
+        const catIdx = categories.indexOf(item.category);
+        const catMeta = getCategoryMeta(item.category, catIdx >= 0 ? catIdx : 0);
+
+        activeInfoContainer.classList.remove('hidden');
+        activeInfoContainer.classList.add('flex');
+        activeCategoryBadge.textContent = item.category;
+        activeCategoryBadge.className = `inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${catMeta.badgeClass}`;
+        activeLinkTitle.textContent = item.title;
+
+        refreshBtn.disabled = false;
+        openExternalBtn.href = item.url;
+        openExternalBtn.classList.remove('opacity-40', 'pointer-events-none');
+
+        welcomeScreen.classList.add('hidden');
+        appViewer.classList.remove('hidden');
+        loadingText.textContent = `Loading "${item.title}"...`;
+        loadingOverlay.classList.remove('hidden');
+
+        appViewer.src = item.url;
+        renderSidebar();
+
+        if (isMobile()) closeSidebar();
+      }
+
+      function showHome() {
+        activeLinkId = null;
+        activeInfoContainer.classList.add('hidden');
+        activeInfoContainer.classList.remove('flex');
+        refreshBtn.disabled = true;
+        openExternalBtn.href = '#';
+        openExternalBtn.classList.add('opacity-40', 'pointer-events-none');
+
+        loadingOverlay.classList.add('hidden');
+        appViewer.classList.add('hidden');
+        appViewer.src = 'about:blank';
+        welcomeScreen.classList.remove('hidden');
+        renderSidebar();
+      }
+
+      appViewer.addEventListener('load', () => {
+        if (activeLinkId) loadingOverlay.classList.add('hidden');
+      });
+
+      function triggerRefresh() {
+        const item = links.find((l) => l.id === activeLinkId);
+        if (!item) return;
+        loadingText.textContent = `Reloading "${item.title}"...`;
+        loadingOverlay.classList.remove('hidden');
+        appViewer.src = item.url;
+        setTimeout(() => loadingOverlay.classList.add('hidden'), 6000);
+      }
+
+      // ---- Link Modal ----
+      function openAddModal(defaultCategory) {
+        modalTitle.textContent = 'Add New Link';
+        editLinkId.value = '';
+        inputTitle.value = '';
+        inputUrl.value = '';
+        renderCategorySelect(defaultCategory || categories[0]);
+        linkModal.classList.remove('hidden');
+        setTimeout(() => inputTitle.focus(), 50);
+      }
+
+      function openEditModal(id) {
+        const item = links.find((l) => l.id === id);
+        if (!item) return;
+        modalTitle.textContent = 'Edit Link';
+        editLinkId.value = item.id;
+        inputTitle.value = item.title;
+        inputUrl.value = item.url;
+        renderCategorySelect(item.category);
+        linkModal.classList.remove('hidden');
+        setTimeout(() => inputTitle.focus(), 50);
+      }
+
+      function closeLinkModal() {
+        linkModal.classList.add('hidden');
+      }
+
+      inputCategory.addEventListener('change', () => {
+        if (inputCategory.value === CREATE_NEW_CAT_VALUE) {
+          inlineNewCategoryGroup.classList.remove('hidden');
+          inputInlineCategory.required = true;
+          inputInlineCategory.focus();
+        } else {
+          inlineNewCategoryGroup.classList.add('hidden');
+          inputInlineCategory.required = false;
+        }
+      });
+
+      // ---- Category Modal ----
+      function openAddCategoryModal() {
+        categoryModalTitle.textContent = 'Add New Category';
+        editCategoryOldName.value = '';
+        inputCategoryName.value = '';
+        categoryModal.classList.remove('hidden');
+        setTimeout(() => inputCategoryName.focus(), 50);
+      }
+
+      function openRenameCategoryModal(oldName) {
+        categoryModalTitle.textContent = 'Rename Category';
+        editCategoryOldName.value = oldName;
+        inputCategoryName.value = oldName;
+        categoryModal.classList.remove('hidden');
+        setTimeout(() => {
+          inputCategoryName.focus();
+          inputCategoryName.select();
+        }, 50);
+      }
+
+      function closeCategoryModal() {
+        categoryModal.classList.add('hidden');
+      }
+
+      // ---- Delete Modal ----
+      function openDeleteLinkModal(id) {
+        const item = links.find((l) => l.id === id);
+        if (!item) return;
+        pendingDelete = { type: 'link', id };
+        deleteModalTitle.textContent = 'Delete this link?';
+        deleteModalDesc.innerHTML = `Are you sure you want to remove <span class="font-semibold text-slate-900 dark:text-white">"${escapeHtml(item.title)}"</span> from your hub?`;
+        deleteModal.classList.remove('hidden');
+      }
+
+      function openDeleteCategoryModal(catName) {
+        const count = links.filter((l) => l.category === catName).length;
+        pendingDelete = { type: 'category', name: catName };
+        deleteModalTitle.textContent = `Delete "${catName}"?`;
+        deleteModalDesc.innerHTML =
+          count > 0
+            ? `This will remove the category <span class="font-semibold text-slate-900 dark:text-white">"${escapeHtml(catName)}"</span> and its <span class="font-semibold">${count}</span> ${count === 1 ? 'link' : 'links'}.`
+            : `Are you sure you want to remove the empty category <span class="font-semibold text-slate-900 dark:text-white">"${escapeHtml(catName)}"</span>?`;
+        deleteModal.classList.remove('hidden');
+      }
+
+      function closeDeleteModal() {
+        pendingDelete = null;
+        deleteModal.classList.add('hidden');
+      }
+
+      // ---- Event Listeners ----
+      menuToggleBtn.addEventListener('click', toggleSidebar);
+      sidebarBackdrop.addEventListener('click', closeSidebar);
+      homeBtn.addEventListener('click', showHome);
+      refreshBtn.addEventListener('click', triggerRefresh);
+
+      searchInput.addEventListener('input', renderSidebar);
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        renderSidebar();
+        searchInput.focus();
+      });
+
+      sidebarNav.addEventListener('click', (e) => {
+        const renameCatBtn = e.target.closest('[data-rename-cat]');
+        if (renameCatBtn) {
+          e.stopPropagation();
+          openRenameCategoryModal(renameCatBtn.getAttribute('data-rename-cat'));
+          return;
+        }
+
+        const deleteCatBtn = e.target.closest('[data-delete-cat]');
+        if (deleteCatBtn) {
+          e.stopPropagation();
+          openDeleteCategoryModal(deleteCatBtn.getAttribute('data-delete-cat'));
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-id]');
+        if (editBtn) {
+          e.stopPropagation();
+          openEditModal(editBtn.getAttribute('data-edit-id'));
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          e.stopPropagation();
+          openDeleteLinkModal(delBtn.getAttribute('data-delete-id'));
+          return;
+        }
+
+        const catBtn = e.target.closest('[data-toggle-cat]');
+        if (catBtn) {
+          const cat = catBtn.getAttribute('data-toggle-cat');
+          collapsedCategories[cat] = !collapsedCategories[cat];
+          renderSidebar();
+          return;
+        }
+
+        const openRow = e.target.closest('[data-open-id]');
+        if (openRow) {
+          openLink(openRow.getAttribute('data-open-id'));
+        }
+      });
+
+      // Delegated listener for Welcome Cards
+      welcomeCardsGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-jump-category]');
+        if (!btn) return;
+        const cat = btn.getAttribute('data-jump-category');
+        collapsedCategories[cat] = false;
+        openSidebar();
+        renderSidebar();
+      });
+
+      openAddModalBtn.addEventListener('click', () => openAddModal());
+      closeModalBtn.addEventListener('click', closeLinkModal);
+      cancelModalBtn.addEventListener('click', closeLinkModal);
+      linkModal.addEventListener('click', (e) => {
+        if (e.target === linkModal) closeLinkModal();
+      });
+
+      openAddCategoryBtn.addEventListener('click', openAddCategoryModal);
+      closeCategoryModalBtn.addEventListener('click', closeCategoryModal);
+      cancelCategoryModalBtn.addEventListener('click', closeCategoryModal);
+      categoryModal.addEventListener('click', (e) => {
+        if (e.target === categoryModal) closeCategoryModal();
+      });
+
+      // Submit Link Form
+      linkForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = inputTitle.value.trim();
+        const url = normalizeUrl(inputUrl.value);
+        let category = inputCategory.value;
+
+        if (!title || !url) return;
+
+        if (category === CREATE_NEW_CAT_VALUE) {
+          const newCat = inputInlineCategory.value.trim();
+          if (!newCat) return;
+          if (!categories.includes(newCat)) {
+            categories.push(newCat);
+            saveCategories();
+          }
+          category = newCat;
+        }
+
+        const existingId = editLinkId.value;
+        if (existingId) {
+          const idx = links.findIndex((l) => l.id === existingId);
+          if (idx !== -1) {
+            links[idx] = { ...links[idx], title, url, category };
+            saveLinks();
+            if (activeLinkId === existingId) openLink(existingId);
+            else renderSidebar();
+            showToast('Link updated!');
+          }
+        } else {
+          const newItem = { id: generateId(), title, url, category };
+          links.push(newItem);
+          collapsedCategories[category] = false;
+          saveLinks();
+          renderSidebar();
+          showToast('Link added!');
+        }
+
+        closeLinkModal();
+      });
+
+      // Submit Category Form
+      categoryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newName = inputCategoryName.value.trim();
+        const oldName = editCategoryOldName.value;
+        if (!newName) return;
+
+        if (oldName) {
+          if (newName !== oldName && categories.includes(newName)) {
+            showToast('Category already exists.');
+            return;
+          }
+          const idx = categories.indexOf(oldName);
+          if (idx !== -1) categories[idx] = newName;
+          links = links.map((l) => (l.category === oldName ? { ...l, category: newName } : l));
+          if (collapsedCategories[oldName] !== undefined) {
+            collapsedCategories[newName] = collapsedCategories[oldName];
+            delete collapsedCategories[oldName];
+          }
+          saveCategories();
+          saveLinks();
+          if (activeLinkId) {
+            const activeItem = links.find((l) => l.id === activeLinkId);
+            if (activeItem) {
+              const catIdx = categories.indexOf(activeItem.category);
+              const meta = getCategoryMeta(activeItem.category, catIdx >= 0 ? catIdx : 0);
+              activeCategoryBadge.textContent = activeItem.category;
+              activeCategoryBadge.className = `inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${meta.badgeClass}`;
+            }
+          }
+          renderSidebar();
+          showToast('Category renamed!');
+        } else {
+          if (categories.includes(newName)) {
+            showToast('Category already exists.');
+            return;
+          }
+          categories.push(newName);
+          collapsedCategories[newName] = false;
+          saveCategories();
+          renderSidebar();
+          showToast(`Added "${newName}"!`);
+        }
+
+        closeCategoryModal();
+      });
+
+      // Delete Confirmation
+      cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+      deleteModal.addEventListener('click', (e) => {
+        if (e.target === deleteModal) closeDeleteModal();
+      });
+
+      confirmDeleteBtn.addEventListener('click', () => {
+        if (!pendingDelete) return;
+        if (pendingDelete.type === 'link') {
+          links = links.filter((l) => l.id !== pendingDelete.id);
+          saveLinks();
+          if (activeLinkId === pendingDelete.id) showHome();
+          else renderSidebar();
+          showToast('Link deleted.');
+        } else if (pendingDelete.type === 'category') {
+          const target = pendingDelete.name;
+          const activeItem = links.find((l) => l.id === activeLinkId);
+          categories = categories.filter((c) => c !== target);
+          links = links.filter((l) => l.category !== target);
+          delete collapsedCategories[target];
+          saveCategories();
+          saveLinks();
+          if (activeItem && activeItem.category === target) showHome();
+          else renderSidebar();
+          showToast(`Deleted "${target}".`);
+        }
+        closeDeleteModal();
+      });
+
+      // Export JSON (includes both categories & links)
+      exportBtn.addEventListener('click', () => {
+        const payload = { version: 2, categories, links };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'english-house-101-hub-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported!');
+      });
+
+      // Import JSON (supports both v1 link-array and v2 { categories, links })
+      importBtn.addEventListener('click', () => importFileInput.click());
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            let importedLinks = [];
+            let importedCats = [...DEFAULT_CATEGORIES];
+
+            if (Array.isArray(parsed)) {
+              importedLinks = parsed;
+            } else if (parsed && Array.isArray(parsed.links)) {
+              importedLinks = parsed.links;
+              if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+                importedCats = parsed.categories.filter((c) => typeof c === 'string' && c.trim()).map((c) => c.trim());
+              }
+            } else {
+              throw new Error('Invalid format');
+            }
+
+            const validLinks = importedLinks
+              .filter((item) => item && typeof item.title === 'string' && typeof item.url === 'string')
+              .map((item) => {
+                const cat = typeof item.category === 'string' && item.category.trim() ? item.category.trim() : importedCats[0] || 'Lessons';
+                if (!importedCats.includes(cat)) importedCats.push(cat);
+                return {
+                  id: item.id || generateId(),
+                  title: item.title.trim(),
+                  url: normalizeUrl(item.url),
+                  category: cat,
+                };
+              });
+
+            categories = importedCats;
+            links = validLinks;
+            saveCategories();
+            saveLinks();
+            showHome();
+            showToast(`Imported ${validLinks.length} links & ${importedCats.length} categories!`);
+          } catch (err) {
+            showToast('Invalid JSON file.');
+          } finally {
+            importFileInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          toggleSidebar();
+        }
+        if (e.key === 'Escape') {
+          if (!linkModal.classList.contains('hidden')) closeLinkModal();
+          if (!categoryModal.classList.contains('hidden')) closeCategoryModal();
+          if (!deleteModal.classList.contains('hidden')) closeDeleteModal();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!isMobile()) sidebarBackdrop.classList.add('hidden');
+      });
+
+      // Initial render
+      renderSidebar();
+    })();
+  </script>
+</body>
+</html>
